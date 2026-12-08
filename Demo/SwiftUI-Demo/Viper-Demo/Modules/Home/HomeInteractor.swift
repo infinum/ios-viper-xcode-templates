@@ -9,11 +9,12 @@
 //
 
 import Foundation
+import Alamofire
 
 /// Home Interactor
 /// Handles the business logic for Home module
 final class HomeInteractor {
-    
+
     // MARK: - Private Properties
     private let userService: UserService
     private let showService: ShowService
@@ -28,8 +29,12 @@ final class HomeInteractor {
 // MARK: - HomeInteractorInterface Implementation
 
 extension HomeInteractor: HomeInteractorInterface {
-    func getShows(_ completion: @escaping ((Result<[Show], Error>) -> Void)) {
-        showService.getShows(completion)
+    func getShows() async throws -> [Show] {
+        do {
+            return try await showService.getShows()
+        } catch let error as AFError where error.responseCode == 401 {
+            throw HomeError.sessionExpired
+        }
     }
 
     func logout() {

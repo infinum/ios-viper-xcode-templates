@@ -1,5 +1,5 @@
 //
-//  Viper_DemoApp.swift
+//  LoginWireframe.swift
 //  Viper-Demo
 //
 //  Created by Hrvoje Hrvoić on 2025-09-03.
@@ -8,49 +8,34 @@
 import SwiftUI
 
 /// Login Wireframe
-/// Handles navigation and view creation for the Login module
+/// Assembles the Login module. Navigation actions go through `Navigator`.
 struct LoginWireframe: View {
 
-    // MARK: - Navigation Properties
-    @Binding private var navigationPath: NavigationPath
+    @State private var presenter: LoginPresenter
 
-    // MARK: - Initialization
-
-    init(navigationPath: Binding<NavigationPath>) {
-        self._navigationPath = navigationPath
+    init(navigation: AppNavigation) {
+        _presenter = State(initialValue: LoginPresenter(
+            interactor: LoginInteractor(),
+            wireframe: Navigator(navigation: navigation)
+        ))
     }
-    
-    // MARK: - View Body
-    
+
     var body: some View {
-        LoginView(presenter: createPresenter())
-            .navigationDestination(for: LoginDestination.self) { screen in
-                switch screen {
-                case .home:
-                    HomeWireframe(navigationPath: $navigationPath)
-                }
-            }
-    }
-    
-    // MARK: - View Factory Methods
-    
-    /// Create the presenter for Login module
-    /// - Returns: Configured LoginPresenter instance
-    private func createPresenter() -> LoginPresenter {
-        let interactor = LoginInteractor()
-        let presenter = LoginPresenter(
-            interactor: interactor,
-            wireframe: self
-        )
-        return presenter
+        LoginView(presenter: presenter)
     }
 }
 
 // MARK: - LoginWireframeInterface Implementation
 
-extension LoginWireframe: LoginWireframeInterface {
-    
-    func navigateToHome() {
-        navigationPath.append(LoginDestination.home)
+extension LoginWireframe {
+
+    @MainActor
+    struct Navigator: LoginWireframeInterface {
+
+        let navigation: AppNavigation
+
+        func navigateToHome() {
+            navigation.setRoot(.home)
+        }
     }
 }

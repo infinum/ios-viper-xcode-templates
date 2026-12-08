@@ -24,7 +24,7 @@ xcuserdata
 *.xcuserstate
 *.xcscmblueprint
 
-3*.hmap
+*.hmap
 *.ipa
 
 ## Playgrounds

@@ -9,30 +9,39 @@
 //
 
 import Foundation
-import SwiftUI
+import Observation
 
 /// Home Presenter
 /// Handles the presentation logic and coordinates between View, Interactor, and Wireframe
 @Observable
+@MainActor
 final class HomePresenter {
 
+    enum Content {
+        case loading
+        case loaded([Show])
+        case failed
+    }
+
     // MARK: - UI State
-    
-    var shows: [Show] = []
-    var isLoading: Bool = false
-    var errorMessage: String? = nil
+
+    private(set) var content: Content = .loading
+    /// The view restarts its load task whenever this changes.
+    private(set) var loadAttempt = 0
+    var errorMessage: String?
+
+    var isShowingError: Bool {
+        get { errorMessage != nil }
+        set { if !newValue { errorMessage = nil } }
+    }
 
     // MARK: - Private Properties
-    
+
     private let interactor: HomeInteractorInterface
     private let wireframe: HomeWireframeInterface
 
     // MARK: - Initialization
-    
-    /// Initialize the presenter with its dependencies
-    /// - Parameters:
-    ///   - interactor: The interactor handling business logic
-    ///   - wireframe: The wireframe handling navigation
+
     init(
         interactor: HomeInteractorInterface,
         wireframe: HomeWireframeInterface
@@ -45,40 +54,33 @@ final class HomePresenter {
 // MARK: - Public Methods
 
 extension HomePresenter {
-    
-    /// Load shows from the API
-    func loadShows() {
-        isLoading = true
-        errorMessage = nil
-        
-        interactor.getShows { [weak self] result in
-            DispatchQueue.main.async {
-                self?.isLoading = false
-                
-                switch result {
-                case .success(let shows):
-                    self?.shows = shows
-                case .failure(let error):
-                    self?.errorMessage = error.localizedDescription
-                }
-            }
+
+    /// Loads the shows once. Coming back from details keeps the loaded list.
+    func loadShows() async {
+        if case .loaded = content { return }
+
+        content = .loading
+        do {
+            content = .loaded(try await interactor.getShows())
+        } catch HomeError.sessionExpired {
+            logout()
+        } catch {
+            guard !Task.isCancelled else { return }
+            content = .failed
+            errorMessage = error.localizedDescription
         }
     }
-    
-    /// Handle show selection
-    /// - Parameter show: The selected show
+
+    func retry() {
+        loadAttempt += 1
+    }
+
     func selectShow(_ show: Show) {
         wireframe.navigateToShowDetails(id: show.id)
     }
-    
-    /// Log out the user
+
     func logout() {
         interactor.logout()
         wireframe.navigateToLogin()
-    }
-    
-    /// Clear any existing error message
-    func clearError() {
-        errorMessage = nil
     }
 }

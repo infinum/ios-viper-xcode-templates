@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		EECC3B832E9E398E00026BA0 /* RxSwift in Frameworks */ = {isa = PBXBuildFile; productRef = EECC3B822E9E398E00026BA0 /* RxSwift */; };
 		EECC3B862E9E39C500026BA0 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = EECC3B852E9E39C500026BA0 /* Alamofire */; };
 		EECC3B892E9E39EF00026BA0 /* Japx in Frameworks */ = {isa = PBXBuildFile; productRef = EECC3B882E9E39EF00026BA0 /* Japx */; };
 		EECC3B8C2E9E3A8B00026BA0 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = EECC3B8B2E9E3A8B00026BA0 /* Kingfisher */; };
@@ -31,7 +30,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				EECC3B8C2E9E3A8B00026BA0 /* Kingfisher in Frameworks */,
-				EECC3B832E9E398E00026BA0 /* RxSwift in Frameworks */,
 				EECC3B862E9E39C500026BA0 /* Alamofire in Frameworks */,
 				EECC3B892E9E39EF00026BA0 /* Japx in Frameworks */,
 			);
@@ -84,7 +82,6 @@
 			);
 			name = "Viper-Demo";
 			packageProductDependencies = (
-				EECC3B822E9E398E00026BA0 /* RxSwift */,
 				EECC3B852E9E39C500026BA0 /* Alamofire */,
 				EECC3B882E9E39EF00026BA0 /* Japx */,
 				EECC3B8B2E9E3A8B00026BA0 /* Kingfisher */,
@@ -118,7 +115,6 @@
 			mainGroup = EECC3B1F2E9E38F500026BA0;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				EECC3B802E9E398100026BA0 /* XCRemoteSwiftPackageReference "RxSwift" */,
 				EECC3B842E9E39C500026BA0 /* XCRemoteSwiftPackageReference "Alamofire" */,
 				EECC3B872E9E39EF00026BA0 /* XCRemoteSwiftPackageReference "Japx" */,
 				EECC3B8A2E9E3A8B00026BA0 /* XCRemoteSwiftPackageReference "Kingfisher" */,
@@ -295,7 +291,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "co.infinum.Viper-Demo";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -322,7 +318,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "co.infinum.Viper-Demo";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -351,14 +347,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		EECC3B802E9E398100026BA0 /* XCRemoteSwiftPackageReference "RxSwift" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/ReactiveX/RxSwift";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 6.9.0;
-			};
-		};
 		EECC3B842E9E39C500026BA0 /* XCRemoteSwiftPackageReference "Alamofire" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/Alamofire/Alamofire";
@@ -386,11 +374,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		EECC3B822E9E398E00026BA0 /* RxSwift */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = EECC3B802E9E398100026BA0 /* XCRemoteSwiftPackageReference "RxSwift" */;
-			productName = RxSwift;
-		};
 		EECC3B852E9E39C500026BA0 /* Alamofire */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = EECC3B842E9E39C500026BA0 /* XCRemoteSwiftPackageReference "Alamofire" */;

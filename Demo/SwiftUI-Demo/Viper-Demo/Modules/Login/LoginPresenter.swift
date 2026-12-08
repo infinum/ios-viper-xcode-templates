@@ -9,137 +9,118 @@
 //
 
 import Foundation
-import SwiftUI
-import RxSwift
+import Observation
 
 /// Login Presenter
 /// Handles the presentation logic and coordinates between View, Interactor, and Wireframe
 @Observable
+@MainActor
 final class LoginPresenter {
 
     // MARK: - UI State
-    
-    var email: String = ""
-    var password: String = ""
-    var isRememberMeEnabled: Bool = false
-    var isLoading: Bool = false
-    var isSecureTextEntry: Bool = true
-    var errorMessage: String? = nil
+
+    var email = ""
+    var password = ""
+    var isRememberMeEnabled = false
+    var isSecureTextEntry = true
+    var errorMessage: String?
+    private(set) var isLoading = false
 
     var areActionsEnabled: Bool {
-        isEmailValid(email) && isPasswordValid(password)
+        emailValidator.isValid(email) && passwordValidator.isValid(password)
+    }
+
+    var isShowingError: Bool {
+        get { errorMessage != nil }
+        set { if !newValue { errorMessage = nil } }
     }
 
     // MARK: - Private Properties
-    
+
     private let interactor: LoginInteractorInterface
     private let wireframe: LoginWireframeInterface
-    
-    private let emailValidator: EmailValidator
-    private let passwordValidator: PasswordValidator
-    private let disposeBag = DisposeBag()
+    private let emailValidator = EmailValidator()
+    private let passwordValidator = PasswordValidator(minLength: 6)
+    private var authenticationTask: Task<Void, Never>?
 
     // MARK: - Initialization
-    
-    /// Initialize the presenter with its dependencies
-    /// - Parameters:
-    ///   - interactor: The interactor handling business logic
-    ///   - wireframe: The wireframe handling navigation
+
     init(
         interactor: LoginInteractorInterface,
         wireframe: LoginWireframeInterface
     ) {
         self.interactor = interactor
         self.wireframe = wireframe
-        
-        self.emailValidator = EmailValidator()
-        self.passwordValidator = PasswordValidator(minLength: 6)
     }
 }
 
 // MARK: - Public Methods
 
 extension LoginPresenter {
-    
-    /// Attempt to log in with current email and password
+
     func login() {
-        guard areActionsEnabled else { return }
-        
-        isLoading = true
-        errorMessage = nil
-        
-        interactor
-            .login(with: email, password)
-            .observe(on: MainScheduler.instance)
-            .subscribe(
-                onSuccess: { [weak self] user in
-                    self?.handleSuccessfulAuth(user: user)
-                },
-                onFailure: { [weak self] error in
-                    self?.isLoading = false
-                    self?.errorMessage = error.localizedDescription
-                }
-            )
-            .disposed(by: disposeBag)
+        authenticate(.login)
     }
-    
-    /// Attempt to register with current email and password  
+
     func register() {
-        guard areActionsEnabled else { return }
-        
-        isLoading = true
-        errorMessage = nil
-        
-        interactor
-            .register(with: email, password)
-            .observe(on: MainScheduler.instance)
-            .subscribe(
-                onSuccess: { [weak self] user in
-                    self?.handleSuccessfulAuth(user: user)
-                },
-                onFailure: { [weak self] error in
-                    self?.isLoading = false
-                    self?.errorMessage = error.localizedDescription
-                }
-            )
-            .disposed(by: disposeBag)
+        authenticate(.register)
     }
-    
-    /// Toggle remember me state
+
     func toggleRememberMe() {
         isRememberMeEnabled.toggle()
     }
-    
-    /// Toggle secure text entry for password field
+
     func toggleSecureTextEntry() {
         isSecureTextEntry.toggle()
     }
-    
-    /// Clear any existing error message
-    func clearError() {
-        errorMessage = nil
+
+    /// Cancels a request still running when the screen goes away, so its result
+    /// can't navigate from a screen the user already left.
+    func viewDidDisappear() {
+        authenticationTask?.cancel()
+        authenticationTask = nil
+        isLoading = false
     }
 }
 
 // MARK: - Private Methods
 
 private extension LoginPresenter {
-    
-    func handleSuccessfulAuth(user: User) {
-        isLoading = false
-        
-        if isRememberMeEnabled {
-            interactor.rememberUser()
+
+    enum Action {
+        case login
+        case register
+    }
+
+    func authenticate(_ action: Action) {
+        guard areActionsEnabled, !isLoading else { return }
+
+        isLoading = true
+        errorMessage = nil
+
+        let email = email
+        let password = password
+        let shouldRememberUser = isRememberMeEnabled
+
+        authenticationTask = Task {
+            do {
+                switch action {
+                case .login:
+                    _ = try await interactor.login(with: email, password)
+                case .register:
+                    _ = try await interactor.register(with: email, password)
+                }
+                guard !Task.isCancelled else { return }
+                isLoading = false
+                if shouldRememberUser {
+                    interactor.rememberUser()
+                }
+                wireframe.navigateToHome()
+            } catch {
+                guard !Task.isCancelled else { return }
+                isLoading = false
+                errorMessage = error.localizedDescription
+            }
         }
-        
-        wireframe.navigateToHome()
-    }
-    
-    func isEmailValid(_ email: String) -> Bool {
-        return emailValidator.isValid(email)
-    }
-    
-    func isPasswordValid(_ password: String) -> Bool {
-        return passwordValidator.isValid(password)
     }
 }

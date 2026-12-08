@@ -9,15 +9,14 @@
 import Foundation
 import Alamofire
 
-public class AuthInterceptor: RequestInterceptor {
+final class AuthInterceptor: RequestInterceptor {
 
-    private let userDefaults = UserDefaults.standard
-
-    public func adapt(
+    func adapt(
         _ urlRequest: URLRequest,
         for session: Session,
-        completion: @escaping (Result<URLRequest, Error>) -> Void
+        completion: @escaping @Sendable (Result<URLRequest, any Error>) -> Void
     ) {
+        let userDefaults = UserDefaults.standard
         var urlRequest = urlRequest
         urlRequest.setValue(Constants.RequestInterceptor.acceptFormat, forHTTPHeaderField: Constants.RequestInterceptor.accept)
 

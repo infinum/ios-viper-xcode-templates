@@ -1,7 +1,4 @@
 import Foundation
 
-protocol InteractorInterface: AnyObject {
-}
-
-extension InteractorInterface {
+protocol InteractorInterface: Sendable {
 }

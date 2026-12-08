@@ -7,28 +7,27 @@
 //
 
 import Foundation
-import Japx
-import RxSwift
 import Alamofire
+import Japx
 
-class UserService {
+final class UserService: Sendable {
 
     static let shared = UserService()
 
-    private let userDefaults: UserDefaults
+    private var userDefaults: UserDefaults { .standard }
 
-    private init() {
-        userDefaults = .standard
+    private init() {}
+
+    var isUserRemembered: Bool {
+        userDefaults.bool(forKey: Constants.UserDefaults.remember)
     }
 
-    func login(with email: String, _ password: String) -> Single<User> {
-        let params = createParameters(email, password)
-        return handle(url: Constants.API.login, parameters: params)
+    func login(with email: String, _ password: String) async throws -> User {
+        try await authenticate(at: Constants.API.login, email: email, password: password)
     }
 
-    func register(with email: String, _ password: String) -> Single<User> {
-        let params = createParameters(email, password)
-        return handle(url: Constants.API.register, parameters: params)
+    func register(with email: String, _ password: String) async throws -> User {
+        try await authenticate(at: Constants.API.register, email: email, password: password)
     }
 
     func rememberUser() {
@@ -45,6 +44,22 @@ class UserService {
 }
 
 private extension UserService {
+
+    func authenticate(at url: URL, email: String, password: String) async throws -> User {
+        let response = await AF.request(
+            url,
+            method: .post,
+            parameters: ["email": email, "password": password],
+            encoding: URLEncoding.default
+        )
+            .validate()
+            .serializingData()
+            .response
+        saveHeaders(from: response.response)
+        let data = try response.result.get()
+        return try JapxDecoder().decode(AuthResponse.self, from: data).user
+    }
+
     // This is just an example and tokens should not be stored via UserDefaults in production
     // For the simplicity we used UserDefaults
     func saveHeaders(from response: HTTPURLResponse?) {
@@ -57,45 +72,5 @@ private extension UserService {
             userDefaults.set(client, forKey: Constants.UserDefaults.client)
             userDefaults.set(uid, forKey: Constants.UserDefaults.uid)
         }
-    }
-
-    func handle(url: URL, parameters: [String: Any]) -> Single<User> {
-        return Single.create { single in
-            let request = AF.request(
-                url,
-                method: .post,
-                parameters: parameters,
-                encoding: URLEncoding.default
-            )
-                .validate()
-                .responseData { [unowned self] data in
-                    saveHeaders(from: data.response)
-                    if let error = data.error {
-                        single(.failure(error))
-                        return
-                    }
-                    guard let data = data.data else {
-                        single(.failure(AFError.responseSerializationFailed(reason: .inputFileNil)))
-                        return
-                    }
-                    do {
-                        let user = try JapxDecoder().decode(AuthResponse.self, from: data).user
-                        single(.success(user))
-                    } catch {
-                        single(.failure(error))
-                    }
-                }
-
-            return Disposables.create {
-                request.cancel()
-            }
-        }
-    }
-
-    func createParameters(_ email: String, _ password: String) -> [String: Any] {
-        var params = [String: Any]()
-        params["email"] = email
-        params["password"] = password
-        return params
     }
 }

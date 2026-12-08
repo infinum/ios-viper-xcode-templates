@@ -1,5 +1,5 @@
 //
-//  Viper_DemoApp.swift
+//  HomeWireframe.swift
 //  Viper-Demo
 //
 //  Created by Hrvoje Hrvoić on 2025-09-03.
@@ -8,58 +8,47 @@
 import SwiftUI
 
 /// Home Wireframe
-/// Handles navigation and view creation for the Home module
+/// Assembles the Home module and registers its destinations.
+/// Navigation actions go through `Navigator`.
 struct HomeWireframe: View {
 
-    // MARK: - Navigation Properties
-    @Binding private var navigationPath: NavigationPath
+    private let navigation: AppNavigation
+    @State private var presenter: HomePresenter
 
-    // MARK: - Initialization
-    
-    /// Initialize the wireframe with navigation path
-    /// - Parameter navigationPath: Binding to the navigation path for navigation management
-    init(navigationPath: Binding<NavigationPath>) {
-        self._navigationPath = navigationPath
+    init(navigation: AppNavigation) {
+        self.navigation = navigation
+        _presenter = State(initialValue: HomePresenter(
+            interactor: HomeInteractor(),
+            wireframe: Navigator(navigation: navigation)
+        ))
     }
-    
-    // MARK: - View Body
-    
+
     var body: some View {
-        HomeView(presenter: createPresenter())
-            .navigationDestination(for: HomeDestination.self) { screen in
-                switch screen {
-                case .details(let showId):
-                    ShowDetailsWireframe(navigationPath: $navigationPath, showId: showId)
+        HomeView(presenter: presenter)
+            .navigationDestination(for: HomeDestination.self) { destination in
+                switch destination {
+                case .showDetails(let id):
+                    ShowDetailsWireframe(navigation: navigation, showId: id)
                 }
             }
-    }
-    
-    // MARK: - View Factory Methods
-    
-    /// Create the presenter for Home module
-    /// - Returns: Configured HomePresenter instance
-    private func createPresenter() -> HomePresenter {
-        let interactor = HomeInteractor()
-        let presenter = HomePresenter(
-            interactor: interactor,
-            wireframe: self
-        )
-        return presenter
     }
 }
 
 // MARK: - HomeWireframeInterface Implementation
 
-extension HomeWireframe: HomeWireframeInterface {
-    
-    func navigateToLogin() {
-        // Navigate back to login by removing all items from navigation path
-        navigationPath = NavigationPath()
-    }
-    
-    func navigateToShowDetails(id: String) {
-        // TODO: Implement navigation to ShowDetails when that module is refactored
-        print("Navigate to show details with ID: \(id)")
-        navigationPath.append(HomeDestination.details(id))
+extension HomeWireframe {
+
+    @MainActor
+    struct Navigator: HomeWireframeInterface {
+
+        let navigation: AppNavigation
+
+        func navigateToLogin() {
+            navigation.setRoot(.login)
+        }
+
+        func navigateToShowDetails(id: String) {
+            navigation.push(HomeDestination.showDetails(id: id))
+        }
     }
 }

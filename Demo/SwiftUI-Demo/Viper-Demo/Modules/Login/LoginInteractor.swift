@@ -9,12 +9,11 @@
 //
 
 import Foundation
-import RxSwift
 
 /// Login Interactor
 /// Handles the business logic for Login module
 final class LoginInteractor {
-    
+
     // MARK: - Private Properties
     private let userService: UserService
 
@@ -27,12 +26,12 @@ final class LoginInteractor {
 // MARK: - LoginInteractorInterface Implementation
 
 extension LoginInteractor: LoginInteractorInterface {
-    func login(with email: String, _ password: String) -> Single<User> {
-        userService.login(with: email, password)
+    func login(with email: String, _ password: String) async throws -> User {
+        try await userService.login(with: email, password)
     }
 
-    func register(with email: String, _ password: String) -> Single<User> {
-        userService.register(with: email, password)
+    func register(with email: String, _ password: String) async throws -> User {
+        try await userService.register(with: email, password)
     }
 
     func rememberUser() {

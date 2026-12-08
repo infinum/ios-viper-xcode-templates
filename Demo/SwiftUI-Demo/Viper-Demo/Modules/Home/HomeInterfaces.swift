@@ -12,8 +12,8 @@ import Foundation
 
 /// Home Wireframe Interface
 /// Defines the navigation capabilities for Home module
-protocol HomeWireframeInterface {
-    
+protocol HomeWireframeInterface: WireframeInterface {
+
     /// Navigate back to Login screen
     func navigateToLogin()
     /// Navigate to show details screen
@@ -22,15 +22,19 @@ protocol HomeWireframeInterface {
 }
 
 enum HomeDestination: Hashable {
-    case details(String)
+    case showDetails(id: String)
+}
+
+enum HomeError: Error {
+    case sessionExpired
 }
 
 /// Home Interactor Interface
 /// Defines the business logic interface for Home module
 protocol HomeInteractorInterface: InteractorInterface {
     /// Fetch all shows from the API
-    /// - Parameter completion: Completion handler with Result containing shows or error
-    func getShows(_ completion: @escaping ((Result<[Show], Error>) -> Void))
+    /// - Throws: `HomeError.sessionExpired` when the stored session is no longer valid
+    func getShows() async throws -> [Show]
     /// Log out the current user
     func logout()
 }

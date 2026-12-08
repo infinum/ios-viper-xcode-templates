@@ -9,23 +9,18 @@
 //
 
 import Foundation
-import RxSwift
 
 /// Login Wireframe Interface
 /// Defines the navigation capabilities for Login module
-protocol LoginWireframeInterface {
+protocol LoginWireframeInterface: WireframeInterface {
     /// Navigate to the home screen after successful login
     func navigateToHome()
 }
 
-enum LoginDestination: String, Hashable {
-    case home
-}
-
-/// Login Interactor Interface  
+/// Login Interactor Interface
 /// Defines the business logic interface for Login module
 protocol LoginInteractorInterface: InteractorInterface {
-    func login(with email: String, _ password: String) -> Single<User>
-    func register(with email: String, _ password: String) -> Single<User>
+    func login(with email: String, _ password: String) async throws -> User
+    func register(with email: String, _ password: String) async throws -> User
     func rememberUser()
 }

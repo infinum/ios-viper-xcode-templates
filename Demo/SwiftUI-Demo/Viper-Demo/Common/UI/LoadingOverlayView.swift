@@ -17,16 +17,17 @@ struct LoadingOverlayView: View {
             
             VStack(spacing: 16) {
                 ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                    .progressViewStyle(.circular)
+                    .tint(.white)
                     .scaleEffect(1.5)
-                
+
                 Text("Please wait...")
                     .font(.body)
-                    .foregroundColor(.white)
+                    .foregroundStyle(.white)
             }
             .padding(32)
             .background(Color.black.opacity(0.3))
-            .cornerRadius(12)
+            .clipShape(.rect(cornerRadius: 12))
         }
     }
 }
