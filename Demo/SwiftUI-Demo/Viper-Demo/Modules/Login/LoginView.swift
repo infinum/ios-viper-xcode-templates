@@ -11,7 +11,7 @@ import SwiftUI
 /// The main login interface allowing users to sign in or register
 struct LoginView: View {
     
-    @StateObject var presenter: LoginPresenter
+    @State var presenter: LoginPresenter
     @FocusState private var focusedField: Field?
     
     // MARK: - Body

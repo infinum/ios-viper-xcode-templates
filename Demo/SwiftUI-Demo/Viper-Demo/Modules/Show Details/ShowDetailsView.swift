@@ -12,7 +12,7 @@ struct ShowDetailsView: View {
 
     // MARK: - Public properties -
 
-    @StateObject var presenter: ShowDetailsPresenter
+    @State var presenter: ShowDetailsPresenter
     
     var body: some View {
        

@@ -11,14 +11,15 @@
 import SwiftUI
 import RxSwift
 
-final class ShowDetailsPresenter: ObservableObject {
+@Observable
+final class ShowDetailsPresenter {
 
     // MARK: - Public properties -
     
-    @Published var showProgressHUD = false
-    @Published var showDetailsError = false
-    @Published var show: Show?
-    @Published var reviews: [Review]?
+    var showProgressHUD = false
+    var showDetailsError = false
+    var show: Show?
+    var reviews: [Review]?
 
     // MARK: - Private properties -
 

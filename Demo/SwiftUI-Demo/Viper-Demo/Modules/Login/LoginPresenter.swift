@@ -11,21 +11,24 @@
 import Foundation
 import SwiftUI
 import RxSwift
-import Combine
 
 /// Login Presenter
 /// Handles the presentation logic and coordinates between View, Interactor, and Wireframe
-final class LoginPresenter: ObservableObject {
+@Observable
+final class LoginPresenter {
 
-    // MARK: - Published Properties (UI State)
+    // MARK: - UI State
     
-    @Published var email: String = ""
-    @Published var password: String = ""
-    @Published var isRememberMeEnabled: Bool = false
-    @Published var areActionsEnabled: Bool = false
-    @Published var isLoading: Bool = false
-    @Published var isSecureTextEntry: Bool = true
-    @Published var errorMessage: String? = nil
+    var email: String = ""
+    var password: String = ""
+    var isRememberMeEnabled: Bool = false
+    var isLoading: Bool = false
+    var isSecureTextEntry: Bool = true
+    var errorMessage: String? = nil
+
+    var areActionsEnabled: Bool {
+        isEmailValid(email) && isPasswordValid(password)
+    }
 
     // MARK: - Private Properties
     
@@ -35,7 +38,6 @@ final class LoginPresenter: ObservableObject {
     private let emailValidator: EmailValidator
     private let passwordValidator: PasswordValidator
     private let disposeBag = DisposeBag()
-    private var cancellables = Set<AnyCancellable>()
 
     // MARK: - Initialization
     
@@ -52,8 +54,6 @@ final class LoginPresenter: ObservableObject {
         
         self.emailValidator = EmailValidator()
         self.passwordValidator = PasswordValidator(minLength: 6)
-        
-        setupValidationBinding()
     }
 }
 
@@ -124,17 +124,6 @@ extension LoginPresenter {
 // MARK: - Private Methods
 
 private extension LoginPresenter {
-    
-    func setupValidationBinding() {
-        // Use Combine publishers from @Published properties to observe changes
-        Publishers.CombineLatest($email, $password)
-            .map { [weak self] email, password in
-                guard let self = self else { return false }
-                return self.isEmailValid(email) && self.isPasswordValid(password)
-            }
-            .assign(to: \.areActionsEnabled, on: self)
-            .store(in: &cancellables)
-    }
     
     func handleSuccessfulAuth(user: User) {
         isLoading = false

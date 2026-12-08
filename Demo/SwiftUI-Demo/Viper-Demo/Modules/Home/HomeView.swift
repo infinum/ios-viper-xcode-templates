@@ -12,7 +12,7 @@ import Kingfisher
 /// The main home interface displaying list of TV shows
 struct HomeView: View {
     
-    @StateObject var presenter: HomePresenter
+    @State var presenter: HomePresenter
     
     // MARK: - Body
     

@@ -13,13 +13,14 @@ import SwiftUI
 
 /// Home Presenter
 /// Handles the presentation logic and coordinates between View, Interactor, and Wireframe
-final class HomePresenter: ObservableObject {
+@Observable
+final class HomePresenter {
 
-    // MARK: - Published Properties (UI State)
+    // MARK: - UI State
     
-    @Published var shows: [Show] = []
-    @Published var isLoading: Bool = false
-    @Published var errorMessage: String? = nil
+    var shows: [Show] = []
+    var isLoading: Bool = false
+    var errorMessage: String? = nil
 
     // MARK: - Private Properties
     
